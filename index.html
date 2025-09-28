@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VidShare - Share Your World</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(15, 15, 15, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #333;
+            padding: 15px 20px;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        .search-container {
+            flex: 1;
+            max-width: 600px;
+            position: relative;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid transparent;
+            border-radius: 25px;
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .search-bar:focus {
+            outline: none;
+            border-color: #4ecdc4;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.3);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(78, 205, 196, 0.4);
+        }
+
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-btn:hover::before {
+            left: 100%;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 80px;
+            width: 240px;
+            height: calc(100vh - 80px);
+            background: rgba(26, 26, 26, 0.95);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid #333;
+            padding: 20px;
+            overflow-y: auto;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 15px;
+            margin: 5px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .sidebar-item:hover {
+            background: rgba(78, 205, 196, 0.1);
+            transform: translateX(5px);
+        }
+
+        .sidebar-item.active {
+            background: linear-gradient(45deg, rgba(255, 107, 107, 0.2), rgba(78, 205, 196, 0.2));
+            border-left: 3px solid #4ecdc4;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 240px;
+            margin-top: 80px;
+            padding: 30px;
+            transition: margin-left 0.3s ease;
+        }
+
+        .main-content.full-width {
+            margin-left: 0;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.1) 0%, rgba(78, 205, 196, 0.1) 100%);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(78, 205, 196, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto 30px;
+        }
+
+        .hero-btn {
+            padding: 15px 35px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(78, 205, 196, 0.4);
+        }
+
+        /* Video Grid */
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .video-card {
+            background: rgba(26, 26, 26, 0.8);
+            border-radius: 15px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .video-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(78, 205, 196, 0.2);
+            border-color: #4ecdc4;
+        }
+
+        .video-thumbnail {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .video-thumbnail::before {
+            content: '▶';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            color: white;
+            opacity: 0;
+            transition: all 0.3s ease;
+            background: rgba(0, 0, 0, 0.7);
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .video-card:hover .video-thumbnail::before {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        .video-info {
+            padding: 20px;
+        }
+
+        .video-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .video-meta {
+            color: #aaa;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .video-stats {
+            display: flex;
+            gap: 15px;
+            color: #888;
+            font-size: 0.85rem;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Categories */
+        .categories {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .category-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .category-btn:hover,
+        .category-btn.active {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.3);
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: rgba(26, 26, 26, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+            border: 1px solid #333;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: #ff6b6b;
+            transform: rotate(90deg);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .video-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 10px 15px;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .search-container {
+                order: 3;
+                width: 100%;
+                margin-top: 10px;
+            }
+
+            .hero {
+                padding: 25px;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .video-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .main-content {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <div class="logo" onclick="goHome()">HUY GAY</div>
+        
+        <div class="search-container">
+            <input type="text" class="search-bar" placeholder="Search videos by ..." onkeypress="handleSearch(event)">
+        </div>
+        
+        <div class="nav-buttons">
+            <button class="nav-btn" onclick="showUploadModal()">Upload</button>
+            <button class="nav-btn" onclick="showSignInModal()">Sign In</button>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-item active" onclick="showSection('trending')">
+            <span>🔥</span> Trending
+        </div>
+        <div class="sidebar-item" onclick="showSection('music')">
+            <span>🎵</span> Music
+        </div>
+        <div class="sidebar-item" onclick="showSection('gaming')">
+            <span>🎮</span> Gaming
+        </div>
+        <div class="sidebar-item" onclick="showSection('sports')">
+            <span>⚽</span> Sports
+        </div>
+        <div class="sidebar-item" onclick="showSection('news')">
+            <span>📰</span> News
+        </div>
+        <div class="sidebar-item" onclick="showSection('education')">
+            <span>🎓</span> Learning
+        </div>
+        <div class="sidebar-item" onclick="showSection('entertainment')">
+            <span>🎬</span> Movies
+        </div>
+        <div class="sidebar-item" onclick="showSection('tech')">
+            <span>💻</span> Technology
+        </div>
+        <div class="sidebar-item" onclick="showSection('cooking')">
+            <span>👨‍🍳</span> Cooking
+        </div>
+        <div class="sidebar-item" onclick="showSection('travel')">
+            <span>✈️</span> Travel
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-content">
+                <h1>HELLO MẤY CON GÀ</h1>
+                <p>Trình là gì mà chơi với tao. Welcome to my web HUY GAY</p>
+                <button class="hero-btn" onclick="showUploadModal()">Nhấn vào đây</button>
+            </div>
+        </section>
+
+        <!-- Categories -->
+        <div class="categories">
+            <button class="category-btn active" onclick="filterVideos('all')">all</button>
+            <button class="category-btn" onclick="filterVideos('music')">Music</button>
+            <button class="category-btn" onclick="filterVideos('gaming')">Gaming</button>
+            <button class="category-btn" onclick="filterVideos('tech')">Tech</button>
+            <button class="category-btn" onclick="filterVideos('cooking')">Food</button>
+            <button class="category-btn" onclick="filterVideos('travel')">Travel</button>
+        </div>
+
+        <!-- Video Grid -->
+        <section id="videoSection">
+            <h2 class="section-title">Trending Now ở đây</h2>
+            <div class="video-grid" id="videoGrid">
+                <!-- Videos will be generated here -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+            <div id="modalBody">
+                <!-- Modal content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample video data
+        const videoData = {
+            all: [
+                { title: "TOP 1 MẤY THẰNG NGU NHẤT THẾ GIỚI", channel: "Xuka review", views: "2.3M", time: "12:45", category: "education", thumbnail: "linear-gradient(45deg, #667eea, #764ba2)" },
+                { title: "GIẢI ĐẤU GAME LIÊN MINH 2025", channel: "Chs Game LOL", views: "1.8M", time: "8:22", category: "gaming", thumbnail: "linear-gradient(45deg, #f093fb, #f5576c)" },
+                { title: "MUKBANG", channel: "Chung hay gáy sớm", views: "956K", time: "15:30", category: "cooking", thumbnail: "linear-gradient(45deg, #4facfe, #00f2fe)" },
+                { title: "PHIM HÀI HƯỚC NĂM 1998", channel: "Phim cổ Việt Nam", views: "3.1M", time: "18:15", category: "travel", thumbnail: "linear-gradient(45deg, #43e97b, #38f9d7)" },
+                { title: "TOP 10 MA CÓ THẬT ", channel: "Bí ẩn", views: "2.7M", time: "22:10", category: "tech", thumbnail: "linear-gradient(45deg, #fa709a, #fee140)" },
+                { title: "NGHE NHẠC CÙNG MP3", channel: "Nhạc cổ điển", views: "5.2M", time: "60:00", category: "music", thumbnail: "linear-gradient(45deg, #a8edea, #fed6e3)" },
+                { title: "ĐÁ BÓNG HIGHLIGHTS", channel: "E-sports", views: "1.4M", time: "6:45", category: "sports", thumbnail: "linear-gradient(45deg, #ff9a9e, #fecfef)" },
+                { title: "NGÔ HUY CHƠI ROBLOX 24/7", channel: "Huy trẻ trâu", views: "4.1M", time: "28:30", category: "education", thumbnail: "linear-gradient(45deg, #a18cd1, #fbc2eb)" },
+                { title: "EDIT VIDEO CÙNG ANH ĐĂNG", channel: "Đăng edit", views: "890K", time: "14:20", category: "gaming", thumbnail: "linear-gradient(45deg, #ffecd2, #fcb69f)" },
+                { title: "EM CHÈ SOLO EM DỨA HẢI!!!", channel: "Em Chè TFT", views: "1.2M", time: "25:15", category: "cooking", thumbnail: "linear-gradient(45deg, #ff8a80, #ffb3ba)" }
+            ]
+        };
+
+        let currentFilter = 'all';
+        let sidebarOpen = false;
+
+        // Initialize the page
+        function init() {
+            renderVideos(videoData.all);
+            updateSidebarState();
+        }
+
+        // Toggle sidebar
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            
+            sidebarOpen = !sidebarOpen;
+            
+            if (sidebarOpen) {
+                sidebar.classList.add('active');
+                if (window.innerWidth > 1024) {
+                    mainContent.classList.remove('full-width');
+                }
+            } else {
+                sidebar.classList.remove('active');
+                if (window.innerWidth > 1024) {
+                    mainContent.classList.add('full-width');
+                }
+            }
+        }
+
+        // Update sidebar state based on screen size
+        function updateSidebarState() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            
+            if (window.innerWidth <= 1024) {
+                sidebar.classList.remove('active');
+                mainContent.classList.add('full-width');
+                sidebarOpen = false;
+            } else {
+                sidebar.classList.add('active');
+                mainContent.classList.remove('full-width');
+                sidebarOpen = true;
+            }
+        }
+
+        // Render videos
+        function renderVideos(videos) {
+            const grid = document.getElementById('videoGrid');
+            grid.innerHTML = '';
+
+            videos.forEach((video, index) => {
+                const videoCard = document.createElement('div');
+                videoCard.className = 'video-card';
+                videoCard.onclick = () => playVideo(video);
+                
+                videoCard.innerHTML = `
+                    <div class="video-thumbnail" style="background: ${video.thumbnail}"></div>
+                    <div class="video-info">
+                        <div class="video-title">${video.title}</div>
+                        <div class="video-meta">
+                            <span>${video.channel}</span>
+                            <span>${video.time}</span>
+                        </div>
+                        <div class="video-stats">
+                            <span class="stat">👁️ ${video.views}</span>
+                            <span class="stat">👍 ${Math.floor(Math.random() * 100)}K</span>
+                        </div>
+                    </div>
+                `;
+                
+                grid.appendChild(videoCard);
+            });
+        }
+
+        // Filter videos by category
+        function filterVideos(category) {
+            // Update active category button
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Filter and render videos
+            if (category === 'all') {
+                renderVideos(videoData.all);
+            } else {
+                const filtered = videoData.all.filter(video => video.category === category);
+                renderVideos(filtered);
+            }
+            
+            // Update section title
+            const sectionTitle = document.querySelector('.section-title');
+            sectionTitle.textContent = category === 'all' ? 'Trending Now' : 
+                category.charAt(0).toUpperCase() + category.slice(1) + ' Videos';
+        }
+
+        // Show section from sidebar
+        function showSection(section) {
+            // Update active sidebar item
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Filter videos based on section
+            filterVideos(section);
+        }
+
+        // Play video (modal)
+        function playVideo(video) {
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `
+                <div style="text-align: center;">
+                    <div style="width: 600px; height: 350px; background: ${video.thumbnail}; border-radius: 15px; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; font-size: 4rem; color: white;">
+                        ▶
+                    </div>
+                    <h2 style="margin-bottom: 10px; color: white;">${video.title}</h2>
+                    <p style="color: #aaa; margin-bottom: 15px;">by ${video.channel} • ${video.views} views</p>
+                    <div style="display: flex; gap: 15px; justify-content: center; margin-top: 20px;">
+                        <button style="padding: 10px 20px; background: linear-gradient(45deg, #ff6b6b, #4ecdc4); border: none; border-radius: 25px; color: white; cursor: pointer;">👍 Like</button>
+                        <button style="padding: 10px 20px; background: rgba(255,255,255,0.1); border: none; border-radius: 25px; color: white; cursor: pointer;">💾 Save</button>
+                        <button style="padding: 10px 20px; background: rgba(255,255,255,0.1); border: none; border-radius: 25px; color: white; cursor: pointer;">📤 Share</button>
+                    </div>
+                </div>
+            `;
+            showModal();
+        }
+
+        // Search functionality
+        function handleSearch(event) {
+            if (event.key === 'Enter') {
+                const query = event.target.value.toLowerCase();
+                if (query.trim() === '') {
+                    renderVideos(videoData.all);
+                    return;
+                }
+
+                const filtered = videoData.all.filter(video => 
+                    video.title.toLowerCase().includes(query) ||
+                    video.channel.toLowerCase().includes(query) ||
+                    video.category.toLowerCase().includes(query)
+                );
+
+                renderVideos(filtered);
+                document.querySelector('.section-title').textContent = `Search Results for "${query}"`;
+            }
+        }
+
+        // Show upload modal
+        function showUploadModal() {
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `
+                <div style="text-align: center; padding: 20px;">
+                    <h2 style="margin-bottom: 20px; color: white;">Upload Your Video</h2>
+                    <div style="border: 2px dashed #4ecdc4; border-radius: 15px; padding: 40px; margin-bottom: 20px; background: rgba(78, 205, 196, 0.1);">
+                        <div style="font-size: 3rem; margin-bottom: 15px;">📁</div>
+                        <p style="color: #aaa; margin-bottom: 15px;">Drag and drop your video here or</p>
+                        <button style="padding: 12px 25px; background: linear-gradient(45deg, #ff6b6b, #4ecdc4); border: none; border-radius: 25px; color: white; cursor: pointer; font-weight: bold;">Choose File</button>
+                    </div>
+                    <input type="text" placeholder="Video Title" style="width: 100%; padding: 12px; margin-bottom: 15px; background: rgba(255,255,255,0.1); border: 1px solid #333; border-radius: 8px; color: white;">
+                    <textarea placeholder="Description" style="width: 100%; padding: 12px; margin-bottom: 20px; background: rgba(255,255,255,0.1); border: 1px solid #333; border-radius: 8px; color: white; height: 100px; resize: vertical;"></textarea>
+                    <button style="padding: 15px 30px; background: linear-gradient(45deg, #ff6b6b, #4ecdc4); border: none; border-radius: 25px; color: white; cursor: pointer; font-weight: bold; font-size: 16px;">Upload Video</button>
+                </div>
+            `;
+            showModal();
+        }
+
+        // Show sign in modal
+        function showSignInModal() {
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `
+                <div style="text-align: center; padding: 20px;">
+                    <h2 style="margin-bottom: 30px; color: white;">Sign In to VidShare</h2>
+                    <div style="max-width: 300px; margin: 0 auto;">
+                        <input type="email" placeholder="Email" style="width: 100%; padding: 12px; margin-bottom: 15px; background: rgba(255,255,255,0.1); border: 1px solid #333; border-radius: 8px; color: white;">
+                        <input type="password" placeholder="Password" style="width: 100%; padding: 12px; margin-bottom: 20px; background: rgba(255,255,255,0.1); border: 1px solid #333; border-radius: 8px; color: white;">
+                        <button style="width: 100%; padding: 15px; background: linear-gradient(45deg, #ff6b6b, #4ecdc4); border: none; border-radius: 25px; color: white; cursor: pointer; font-weight: bold; margin-bottom: 15px;">Sign In</button>
+                        <p style="color: #aaa; margin-bottom: 15px;">or</p>
+                        <button style="width: 100%; padding: 12px; background: rgba(255,255,255,0.1); border: 1px solid #333; border-radius: 25px; color: white; cursor: pointer; margin-bottom: 10px;">Continue with Google</button>
+                        <button style="width: 100%; padding: 12px; background: rgba(255,255,255,0.1); border: 1px solid #333; border-radius: 25px; color: white; cursor: pointer;">Continue with Facebook</button>
+                        <p style="color: #aaa; margin-top: 20px; font-size: 14px;">Don't have an account? <a href="#" style="color: #4ecdc4;">Sign up</a></p>
+                    </div>
+                </div>
+            `;
+            showModal();
+        }
+
+        // Modal functions
+        function showModal() {
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        function goHome() {
+            renderVideos(videoData.all);
+            document.querySelector('.section-title').textContent = 'Trending Now';
+            
+            // Reset active states
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector('.sidebar-item').classList.add('active');
+            
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector('.category-btn').classList.add('active');
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', updateSidebarState);
+
+        // Close modal when clicking outside
+        document.getElementById('modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+            if (e.key === '/' && !e.target.matches('input, textarea')) {
+                e.preventDefault();
+                document.querySelector('.search-bar').focus();
+            }
+        });
+
+        // Smooth animations for video cards
+        function addScrollAnimations() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.video-card').forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(card);
+            });
+        }
+
+        // Initialize page
+        init();
+        
+        // Add scroll animations after initial render
+        setTimeout(addScrollAnimations, 100);
+
+        // Auto-play hero animation
+        setInterval(() => {
+            const hero = document.querySelector('.hero');
+            hero.style.animation = 'none';
+            setTimeout(() => {
+                hero.style.animation = '';
+            }, 10);
+        }, 20000);
+
+        // Dynamic video loading simulation
+        function loadMoreVideos() {
+            const additionalVideos = [
+                { title: "LỚP HỌC CODE NGÔN NGỮ C#", channel: "Thầy Diệp", views: "750K", time: "20:00", category: "education", thumbnail: "linear-gradient(45deg, #f6d365, #fda085)" },
+                { title: "THỬ THÁCH SỐNG SÓT HÒN ĐẢO 3 NGÀY 2 ĐÊM", channel: "meo meo review", views: "420K", time: "12:30", category: "education", thumbnail: "linear-gradient(45deg, #96fbc4, #f9f586)" },
+                { title: "ANH KIỆT TRÚNG VÉ SỐ 20 TỶ", channel: "vé số đặc biệt", views: "1.1M", time: "45:15", category: "music", thumbnail: "linear-gradient(45deg, #667eea, #764ba2)" },
+                { title: "KÈO 500K THỬ THÁCH AI LÀ SỐ 1", channel: "Khỉ Cà Mau", views: "680K", time: "16:45", category: "lifestyle", thumbnail: "linear-gradient(45deg, #f093fb, #f5576c)" }
+            ];
+
+            videoData.all.push(...additionalVideos);
+            
+            if (currentFilter === 'all') {
+                renderVideos(videoData.all);
+            } else {
+                const filtered = videoData.all.filter(video => video.category === currentFilter);
+                renderVideos(filtered);
+            }
+            
+            setTimeout(addScrollAnimations, 100);
+        }
+
+        // Simulate loading more content on scroll
+        let isLoading = false;
+        window.addEventListener('scroll', () => {
+            if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 1000 && !isLoading) {
+                isLoading = true;
+                setTimeout(() => {
+                    loadMoreVideos();
+                    isLoading = false;
+                }, 1000);
+            }
+        });
+
+        // Add some interactive features
+        function likeVideo(videoElement) {
+            const likeBtn = videoElement.querySelector('.like-btn');
+            if (likeBtn) {
+                likeBtn.style.color = '#ff6b6b';
+                likeBtn.style.transform = 'scale(1.2)';
+                setTimeout(() => {
+                    likeBtn.style.transform = 'scale(1)';
+                }, 200);
+            }
+        }
+
+        // Theme toggle (bonus feature)
+        function toggleTheme() {
+            document.body.classList.toggle('light-theme');
+        }
+
+        // Add notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                background: ${type === 'success' ? 'linear-gradient(45deg, #4ecdc4, #44a08d)' : 'linear-gradient(45deg, #ff6b6b, #ee5a24)'};
+                color: white;
+                padding: 15px 25px;
+                border-radius: 25px;
+                z-index: 3000;
+                opacity: 0;
+                transform: translateX(100%);
+                transition: all 0.3s ease;
+                font-weight: bold;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.opacity = '1';
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Add some interactive feedback
+        document.addEventListener('click', (e) => {
+            if (e.target.matches('.hero-btn')) {
+                showNotification('Upload feature coming soon!', 'info');
+            }
+            if (e.target.textContent && e.target.textContent.includes('Like')) {
+                showNotification('Video liked!', 'success');
+            }
+            if (e.target.textContent && e.target.textContent.includes('Save')) {
+                showNotification('Video saved to playlist!', 'success');
+            }
+            if (e.target.textContent && e.target.textContent.includes('Share')) {
+                showNotification('Share link copied!', 'success');
+            }
+        });
+    </script>
+</body>
+</html>
